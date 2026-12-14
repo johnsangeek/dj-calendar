@@ -89,11 +89,11 @@ export function canMarkAsPaid(invoice: Invoice): boolean {
  * Vérifie si un avoir peut être créé pour cette facture
  */
 export function canCreateCreditNote(invoice: Invoice): boolean {
-  return (
-    invoice.documentType === 'INVOICE' &&
-    (invoice.status === 'ISSUED' || invoice.status === 'PAID') &&
-    !invoice.creditedInvoiceId
-  );
+  if (invoice.documentType !== 'INVOICE' || invoice.creditedInvoiceId) return false;
+  if (invoice.status === 'ISSUED' || invoice.status === 'PAID') return true;
+  // Facture annulée MAIS déjà envoyée au client : il (et sa comptabilité) l'a reçue, seul un avoir l'annule
+  // officiellement. Une annulée jamais envoyée n'a pas besoin d'avoir.
+  return invoice.status === 'CANCELLED' && !!invoice.emailSentAt;
 }
 
 /**
