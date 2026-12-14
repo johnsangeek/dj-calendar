@@ -114,12 +114,13 @@ export async function sendInvoiceEmail({ invoiceId, number, message, draft }: { 
   const greetingName = contactFirstName || (snapshotContact && snapshotContact !== payload.clientSnapshot?.displayName ? snapshotContact : '');
   const emailHtml = message?.trim() ? buildCustomEmailHtml(message) : buildEmailHtml(greetingName, djDisplayName, gigDateLabel);
 
+  const docLabel = payload.documentType === 'CREDIT_NOTE' ? 'Avoir' : payload.documentType === 'QUOTE' ? 'Devis' : 'Facture';
   const mail = {
     to: [clientEmail],
-    subject: `Facture ${payload.number} — ${djDisplayName}`,
+    subject: `${docLabel} ${payload.number} — ${djDisplayName}`,
     body: { html: emailHtml },
     attachment: {
-      filename: `Facture ${payload.number}.pdf`,
+      filename: `${docLabel} ${payload.number}.pdf`,
       mimeType: 'application/pdf',
       data: Buffer.from(pdfBuffer).toString('base64'),
     },
