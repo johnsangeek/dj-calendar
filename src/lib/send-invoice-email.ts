@@ -44,11 +44,23 @@ export function buildCustomEmailHtml(message: string) {
   return '<div style="font-family: Arial, sans-serif; font-size: 15px; color: #1f2937; line-height: 1.6;">' + paragraphs + '</div>';
 }
 
+// Vœux de saison (fêtes de fin d'année), à la demande de l'utilisateur ; vide le reste de l'année. Dates en heure de Paris.
+export function seasonalWish(now: Date = new Date()): string {
+  const [month, day] = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Paris', month: 'numeric', day: 'numeric' })
+    .formatToParts(now).map((p) => parseInt(p.value, 10)).filter((n) => !Number.isNaN(n)).reverse();
+  const md = month * 100 + day;
+  if (md >= 1220 && md <= 1226) return 'Joyeux Noël, et très bonnes vacances !';
+  if (md >= 1227 && md <= 1231) return "Bonnes fêtes de fin d'année, et très bonnes vacances !";
+  if (md >= 101 && md <= 105) return 'Bonne année !';
+  return '';
+}
+
 function buildEmailHtml(clientContactName: string, djDisplayName: string, gigDateLabel: string) {
   return `
     <div style="font-family: Arial, sans-serif; font-size: 15px; color: #1f2937; line-height: 1.6;">
       <p>Salut${clientContactName ? ` ${clientContactName}` : ''},</p>
       <p>Voici la facture de ce${gigDateLabel ? ` ${gigDateLabel}` : ''} !</p>
+      ${seasonalWish() ? `<p>${seasonalWish()}</p>` : ''}
       <p>À bientôt !</p>
       <p>${djDisplayName}</p>
     </div>
